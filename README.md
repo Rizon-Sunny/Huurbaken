@@ -7,7 +7,7 @@ Bilingual (Dutch + English) website for **Huurbaken**, a *fictional* company tha
 |  |  |
 | --- | --- |
 | **Live site (HTTPS)** | _add the Vercel URL here after deploying_ |
-| **Repository** | _add the GitHub URL here_ |
+| **Repository** | https://github.com/Rizon-Sunny/Huurbaken |
 | **Languages** | Dutch (default, `/nl`) and English (`/en`), with localized URLs |
 | **Data** | All company details are fictional test data; the site says so |
 
