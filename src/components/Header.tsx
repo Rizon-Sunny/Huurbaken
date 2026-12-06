@@ -18,7 +18,8 @@ export async function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
+    // NB: no backdrop-filter here – it would become the containing block of the fixed mobile menu.
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper">
       <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
         <Link href="/" aria-label={t("homeLabel")} className="shrink-0">
           <Logo priority className="h-8 w-auto sm:h-9" />

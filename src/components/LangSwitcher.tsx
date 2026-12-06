@@ -22,7 +22,8 @@ export function LangSwitcher({ className = "" }: { className?: string }) {
                 locale={l}
                 lang={l}
                 hrefLang={l}
-                aria-label={t(`languages.${l}`)}
+                // WCAG 2.5.3 (label in name): the accessible name must start with the visible text.
+                aria-label={`${l.toUpperCase()} – ${t(`languages.${l}`)}`}
                 aria-current={active ? "true" : undefined}
                 className={`flex h-9 min-w-11 items-center justify-center rounded-full px-3 no-underline transition-colors ${
                   active ? "bg-navy text-paper" : "text-navy hover:bg-paper-deep"

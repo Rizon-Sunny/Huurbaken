@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CloseIcon, MenuIcon } from "./Icons";
-import { LangSwitcher } from "./LangSwitcher";
 import { NavLinks, type NavItem } from "./NavLinks";
 
 /** Accessible disclosure menu for < lg screens. Esc closes, focus moves into / back out of the panel. */
@@ -60,11 +59,10 @@ export function MobileNav({ items }: { items: NavItem[] }) {
               linkClassName="block border-b border-line py-4 font-display text-2xl font-semibold"
             />
           </nav>
-          <div className="mt-8 flex flex-col gap-5">
+          <div className="mt-8">
             <Link href="/sell" onClick={() => setOpen(false)} className="btn btn-primary w-full">
               {tc("cta")}
             </Link>
-            <LangSwitcher className="self-start" />
           </div>
         </div>
       )}
