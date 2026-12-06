@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Huurbaken">
+  <title>Huurbaken</title>
+  <defs>
+    <linearGradient id="hbm-l" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F2A93B" stop-opacity=".95"/>
+    </linearGradient>
+    <linearGradient id="hbm-r" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="hbm-g">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="11" r="10.5" fill="url(#hbm-g)"/>
+  <path d="M27.8 11 8 8.2v5.6z" fill="url(#hbm-l)"/>
+  <path d="M36.2 11 56 8.2v5.6z" fill="url(#hbm-r)"/>
+  <circle cx="32" cy="11" r="3.6" fill="#F2A93B"/>
+  <path d="M32 20 58 43h-7v15H13V43H6z" fill="#0E2A3A" stroke="#0E2A3A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M27.5 58v-8.5a4.5 4.5 0 0 1 9 0V58z" fill="#F2A93B"/>
+</svg>
