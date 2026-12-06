@@ -10,7 +10,7 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="on-dark bg-navy pb-28 pt-16 text-paper lg:pb-12">
+    <footer className="on-dark bg-navy pb-28 pt-16 text-paper xl:pb-12">
       <div className="container-page">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>

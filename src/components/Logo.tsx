@@ -1,19 +1,26 @@
 import Image from "next/image";
 
 type LogoProps = {
-  variant?: "full" | "reversed";
+  variant?: "full" | "reversed" | "mark";
   className?: string;
   priority?: boolean;
 };
 
-/** Brand logo (outlined SVG from public/brand). Aspect ratio 322:64. */
+const SOURCES = {
+  full: { src: "/brand/logo-full.svg", width: 322, height: 64 },
+  reversed: { src: "/brand/logo-reversed.svg", width: 322, height: 64 },
+  mark: { src: "/brand/logo-mark.svg", width: 64, height: 64 },
+} as const;
+
+/** Brand logo (outlined SVG from public/brand). Full/reversed are 322:64, the mark alone is square. */
 export function Logo({ variant = "full", className = "h-9 w-auto", priority = false }: LogoProps) {
+  const { src, width, height } = SOURCES[variant];
   return (
     <Image
-      src={variant === "full" ? "/brand/logo-full.svg" : "/brand/logo-reversed.svg"}
+      src={src}
       alt="Huurbaken"
-      width={322}
-      height={64}
+      width={width}
+      height={height}
       className={className}
       priority={priority}
       unoptimized

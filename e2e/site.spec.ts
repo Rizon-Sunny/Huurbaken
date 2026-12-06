@@ -132,6 +132,32 @@ const PAGES = [
   "/en/thank-you",
 ];
 
+/* ------------------------------ responsive ------------------------------ */
+
+const ALL_PAGES = [
+  "/nl", "/nl/verkopen", "/nl/hoe-het-werkt", "/nl/wat-we-kopen", "/nl/over-ons",
+  "/nl/veelgestelde-vragen", "/nl/contact", "/nl/privacy", "/nl/juridisch", "/nl/bedankt",
+  "/en", "/en/sell", "/en/how-it-works", "/en/what-we-buy", "/en/about",
+  "/en/faq", "/en/contact", "/en/privacy", "/en/legal-notice", "/en/thank-you",
+];
+
+for (const width of [320, 375, 768, 1024, 1280, 1440]) {
+  test(`no horizontal overflow at ${width}px on any page`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "viewport widths are driven explicitly here; run once on the desktop project");
+    await page.setViewportSize({ width, height: 900 });
+    const overflowing: string[] = [];
+    for (const path of ALL_PAGES) {
+      await page.goto(path);
+      const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      if (scrollWidth > innerWidth) overflowing.push(`${path} (${scrollWidth} > ${innerWidth})`);
+    }
+    expect(overflowing).toEqual([]);
+  });
+}
+
 for (const path of PAGES) {
   test(`axe: no serious or critical violations on ${path}`, async ({ page }) => {
     await page.goto(path);
