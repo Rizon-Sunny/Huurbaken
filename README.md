@@ -1,36 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Huurbaken — website
 
-## Getting Started
+Bilingual (Dutch + English) website for **Huurbaken**, a *fictional* company that buys rented homes and buildings directly from their owners. Built as a 24-hour build challenge.
 
-First, run the development server:
+**The one job of the site: owners leave their details so Huurbaken can contact them.** Everything — the hero form, the sticky mobile CTA, the three-step request form, the thank-you page, the database and the alert email — serves that.
+
+|  |  |
+| --- | --- |
+| **Live site (HTTPS)** | _add the Vercel URL here after deploying_ |
+| **Repository** | _add the GitHub URL here_ |
+| **Languages** | Dutch (default, `/nl`) and English (`/en`), with localized URLs |
+| **Data** | All company details are fictional test data; the site says so |
+
+---
+
+## Brand identity
+
+Logo files (SVG + favicon) are in [`public/brand/`](public/brand) and the site root. Full notes, usage rules and measured contrast ratios: [`docs/brand.md`](docs/brand.md).
+
+| File | What |
+| --- | --- |
+| [`public/brand/logo-full.svg`](public/brand/logo-full.svg) | Logo (mark + wordmark) on light backgrounds, text outlined to paths |
+| [`public/brand/logo-reversed.svg`](public/brand/logo-reversed.svg) | Logo on dark backgrounds |
+| [`public/brand/logo-mark.svg`](public/brand/logo-mark.svg) | Symbol only |
+| [`public/brand/favicon.svg`](public/brand/favicon.svg) | Favicon (SVG) |
+| [`public/favicon.ico`](public/favicon.ico) | Favicon (ICO 16/32/48) |
+| `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Touch / PWA icons |
+
+**Concept:** *huur* (rent) + *baken* (beacon). A pitched-roof house with an amber beacon above the ridge: a guiding light for owners.
+
+**Colours**
+
+| Name | Hex | Role |
+| --- | --- | --- |
+| Harbour Navy | `#0E2A3A` | Primary, headings, footer |
+| Beacon Amber | `#F2A93B` | Accent, primary call-to-action |
+| Warm Paper | `#F7F3EC` | Page background |
+| Brick | `#A8472F` | Secondary accent |
+| Slate | `#1D2B36` | Body text |
+| Mist | `#5B6B76` | Muted text |
+| Navy Soft / Amber Deep / Paper Deep / Line / Field | `#17384D` / `#E39A2B` / `#EFE8DA` / `#DDD5C4` / `#6F7F89` | Hover, alternate surface, borders |
+| Success / Danger | `#2E7D5B` / `#B3261E` | Form feedback |
+
+Every text pairing meets WCAG AA (most AAA); the measured ratios are in [`docs/brand.md`](docs/brand.md).
+
+**Fonts:** **Fraunces** (headings) and **Manrope** (body), both SIL OFL, self-hosted at build time via `next/font` (no requests to Google at runtime).
+
+---
+
+## Quick start
+
+Requires Node 20+ (developed on Node 26) and npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000  → redirects to /nl or /en by browser language
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No keys are needed to run it: in development the lead form validates everything and **logs** the (masked) lead to the terminal instead of storing it. For the real pipeline, copy [`.env.example`](.env.example) to `.env.local` and fill it in.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js dev server, production build, production server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generates route types, then `tsc --noEmit` (strict) |
+| `npm test` | Vitest: translation parity + lead validation |
+| `npm run test:e2e` | Playwright (desktop + Pixel 7) incl. axe accessibility checks. Locally reuse an installed browser: `PW_CHANNEL=msedge npm run test:e2e` (or `chrome`); otherwise run `npx playwright install chromium` once |
+| `npm run brand` | Regenerates every logo / favicon / icon file from `scripts/build-brand.mjs` |
+| `npm run brand:preview` | Renders a brand sheet PNG (logo at 16–256 px, palette) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## How the lead pipeline works
 
-To learn more about Next.js, take a look at the following resources:
+```
+Visitor ─► hero quick-start (type + postcode) ─► /sell  3-step form
+             Property ─► Situation ─► Contact + consent
+                                 │
+                       submitLead (server action)
+                                 │
+   1. validate with the same zod schema the browser used (NL postcode / DE PLZ, phone, e-mail)
+   2. silently drop bots: hidden honeypot field, or a submit faster than 2.5 s
+   3. rate-limit: 5 / 15 min per hashed IP, 3 / 60 min per e-mail
+   4. insert into Supabase `leads`  (RLS on, no policies → only the server key can touch it)
+   5. e-mail the team via Resend    (best effort: a mail failure never loses or blocks the lead)
+                                 │
+                         /thank-you  (noindex, localized)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Privacy:** no analytics, no trackers, no third-party fonts. The only cookie is the functional `NEXT_LOCALE` language preference. IPs are stored only as a salted hash. Each lead stores a consent timestamp and the privacy-text version.
+- **Fail-safe:** in production, if Supabase is not configured the action returns an error rather than pretending to accept a lead.
+- **Database:** [`supabase/schema.sql`](supabase/schema.sql) (run once in the Supabase SQL editor).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Deploying (Vercel + Supabase + Resend)
 
-## Deploy on Vercel
+1. **Supabase** → new project → SQL editor → run `supabase/schema.sql`. Copy the *Project URL* and the *service_role* key.
+2. **Resend** → create an API key. (Without a verified domain Resend only delivers to your own account address, which is fine for the internal alert.)
+3. **Vercel** → *Add New → Project* → import this repository → set the environment variables from `.env.example`:
+   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`, `IP_HASH_SALT`, `NEXT_PUBLIC_SITE_URL` (the final `https://…` URL; redeploy after setting it).
+4. Submit a test lead on the live site and confirm the row in Supabase and the e-mail.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`NEXT_PUBLIC_ALLOW_INDEXING` stays `false` (the default): Huurbaken is fictional, so the deployed site is `noindex` while keeping the full SEO structure.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Internationalisation
+
+- `next-intl` with `localePrefix: "always"`, default `nl`. First visit uses `Accept-Language`; the choice is remembered in a functional cookie.
+- **Localized URLs** — `/nl/verkopen` ↔ `/en/sell`, `/nl/hoe-het-werkt` ↔ `/en/how-it-works`, … defined once in [`src/i18n/routing.ts`](src/i18n/routing.ts). The language switch keeps the visitor on the same page.
+- All copy lives in [`messages/nl.json`](messages/nl.json) and [`messages/en.json`](messages/en.json); keys are type-checked against the English file. **A test fails if the two files differ** in keys, placeholders or markup tags, or if a Dutch string was left identical to the English one.
+- Per page and per language: `<html lang>`, localized `<title>`/description, canonical + `hreflang` alternates (incl. `x-default`), Open Graph/Twitter image per language, sitemap with alternates, JSON-LD (`Organization` on the home page, `FAQPage` on the FAQ).
+
+## Quality
+
+Measured on a production build (`next build && next start`), Lighthouse mobile defaults:
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| `/nl` (home) | 100 | 100 | 100 | 100 ¹ |
+| `/en/sell` (form) | 99 | 100 | 100 | — ¹ |
+
+LCP 0.8–0.9 s, CLS 0. ¹ With `NEXT_PUBLIC_ALLOW_INDEXING=true`; the default `noindex` deployment deliberately fails Lighthouse's "page is crawlable" audit.
+
+Automated checks (`npm run lint && npm run typecheck && npm test && npm run test:e2e`): strict TypeScript, ESLint, 15 unit tests, 46 end-to-end tests on desktop and phone — locale detection, language switch, 404, validation errors, the full submit flow, **axe WCAG 2.2 A/AA on 12 pages with no serious or critical violations**, and **no horizontal overflow on 20 pages at 320 / 375 / 768 / 1024 / 1280 / 1440 px**.
+
+Not done: a manual screen-reader pass, a real-device test matrix, and a native-speaker review of the Dutch copy.
+
+## Project map
+
+```
+messages/            nl.json, en.json — all copy
+src/
+  app/[locale]/      pages (home, sell, how-it-works, what-we-buy, about, faq, contact,
+                     privacy, legal-notice, thank-you), 404, per-language OG image
+  app/sitemap.ts, robots.ts
+  actions/           submit-lead.ts — the server action
+  components/        Header, Footer, LeadForm, QuickStart, LangSwitcher, Logo, …
+  i18n/              routing (localized slugs), navigation, request config
+  lib/               lead-schema (zod), supabase, email, seo, site config
+  proxy.ts           locale negotiation (Next 16 "proxy", formerly middleware)
+supabase/schema.sql  leads table + row level security
+scripts/             build-brand.mjs, preview-brand.mjs
+tests/               Vitest   ·   e2e/  Playwright + axe
+docs/                brand.md, credits.md, ai-workflow.md
+```
+
+## Built with
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · next-intl · zod + react-hook-form · Supabase · Resend · Vitest · Playwright + axe-core. Credits and licences: [`docs/credits.md`](docs/credits.md). No stock photos are used — visuals are original SVG illustrations.
+
+## How AI was used
+
+Built with Claude Code as a pair-programmer: I set the scope and priorities, Claude planned, wrote and tested in reviewable commits, and automated checks (types, parity and validation tests, e2e, axe, Lighthouse) decide whether something is done. Details, including two real bugs the loop caught: [`docs/ai-workflow.md`](docs/ai-workflow.md).
+
+## Notes
+
+- Huurbaken GmbH is **fictional**. Names, address, phone, registry numbers, figures and testimonials are test data; the privacy policy and legal notice are placeholder text and would need legal review for a real company.
+- `AGENTS.md` is generated by Next.js for AI coding agents working in the repo.
