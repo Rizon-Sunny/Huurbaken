@@ -32,6 +32,9 @@ export function buildMetadata({
   );
   languages["x-default"] = localizedUrl(routing.defaultLocale, href);
   const url = localizedUrl(locale, href);
+  // Child pages replace the whole `openGraph` object, which drops the image Next inherits from
+  // `[locale]/opengraph-image.tsx`, so point at that per-language image explicitly.
+  const image = { url: `${siteConfig.url}/${locale}/opengraph-image`, width: 1200, height: 630, alt: siteConfig.name };
 
   return {
     title,
@@ -45,7 +48,8 @@ export function buildMetadata({
       type: "website",
       locale: locale === "nl" ? "nl_NL" : "en_GB",
       alternateLocale: locale === "nl" ? ["en_GB"] : ["nl_NL"],
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title: ogTitle, description },
+    twitter: { card: "summary_large_image", title: ogTitle, description, images: [image.url] },
   };
 }
