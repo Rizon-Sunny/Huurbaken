@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Huurbaken design tokens
+   Every text/background pairing used on the site is >= WCAG AA (4.5:1);
+   field borders are >= 3:1 (see docs/brand.md for the measured ratios).
+------------------------------------------------------------------- */
+@theme {
+  --color-navy: #0e2a3a; /* Harbour Navy  – primary, headings, footer */
+  --color-navy-soft: #17384d; /* hover / raised surfaces on navy */
+  --color-amber: #f2a93b; /* Beacon Amber  – accent, primary CTA */
+  --color-amber-deep: #e39a2b; /* CTA hover */
+  --color-paper: #f7f3ec; /* Warm Paper    – page background */
+  --color-paper-deep: #efe8da; /* alternate section background */
+  --color-brick: #a8472f; /* Brick         – secondary accent */
+  --color-slate: #1d2b36; /* body text */
+  --color-mist: #5b6b76; /* muted text */
+  --color-line: #ddd5c4; /* decorative borders */
+  --color-field: #6f7f89; /* form control borders (3:1+) */
+  --color-success: #2e7d5b;
+  --color-danger: #b3261e;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(14 42 58 / 0.06), 0 12px 32px -12px rgb(14 42 58 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(14 42 58 / 0.08), 0 24px 48px -16px rgb(14 42 58 / 0.28);
+}
+
+/* next/font injects the actual family into these variables on <html> */
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-slate);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-navy);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-navy);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-amber);
+  }
+}
+
+@layer components {
+  /* Page container */
+  .container-page {
+    width: min(100% - 2.5rem, 72rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      width: min(100% - 4rem, 72rem);
+    }
+  }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-brick);
+  }
+  .on-dark .eyebrow {
+    color: var(--color-amber);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--color-amber);
+    color: var(--color-navy);
+    box-shadow: 0 1px 0 rgb(14 42 58 / 0.18);
+  }
+  .btn-primary:hover {
+    background: var(--color-amber-deep);
+  }
+  .btn-dark {
+    background: var(--color-navy);
+    color: var(--color-paper);
+  }
+  .btn-dark:hover {
+    background: var(--color-navy-soft);
+  }
+  .btn-ghost {
+    border: 2px solid var(--color-navy);
+    color: var(--color-navy);
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    background: var(--color-navy);
+    color: var(--color-paper);
+  }
+  .on-dark .btn-ghost {
+    border-color: var(--color-paper);
+    color: var(--color-paper);
+  }
+  .on-dark .btn-ghost:hover {
+    background: var(--color-paper);
+    color: var(--color-navy);
+  }
+  .btn[disabled],
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Cards */
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Form controls */
+  .field-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--color-navy);
+    margin-bottom: 0.375rem;
+  }
+  .field-hint {
+    font-size: 0.875rem;
+    color: var(--color-mist);
+    margin-top: 0.375rem;
+  }
+  .field-error {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-danger);
+    margin-top: 0.375rem;
+  }
+  .field-input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.95rem;
+    background: #fff;
+    color: var(--color-slate);
+    border: 1.5px solid var(--color-field);
+    border-radius: 0.75rem;
+    font: inherit;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field-input::placeholder {
+    color: #7b8992;
+  }
+  .field-input:hover {
+    border-color: var(--color-navy);
+  }
+  .field-input:focus-visible {
+    outline: 3px solid var(--color-amber);
+    outline-offset: 0;
+    border-color: var(--color-navy);
+  }
+  .field-input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    border-width: 2px;
+  }
+
+  /* Long-form legal text */
+  .prose-legal h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    color: var(--color-slate);
+  }
+  .prose-legal p + p {
+    margin-top: 0.9rem;
+  }
+  .prose-legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .prose-legal li + li {
+    margin-top: 0.4rem;
+  }
+  .prose-legal a {
+    color: var(--color-brick);
+    font-weight: 600;
+  }
+}
+
+/* Scroll-driven reveal – progressive enhancement, no JS, off for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+}
+
+@keyframes beacon-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beacon-pulse {
+    animation: beacon-pulse 3.2s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}
