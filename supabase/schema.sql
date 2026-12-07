@@ -47,4 +47,9 @@ create index if not exists leads_email_idx      on public.leads (lower(email), c
 alter table public.leads enable row level security;
 revoke all on public.leads from anon, authenticated;
 
+-- Newer Supabase projects no longer hand table privileges to the API roles automatically, so the
+-- server role needs an explicit grant (found when the first live insert failed with
+-- "permission denied for table leads"). anon / authenticated stay locked out.
+grant select, insert, update, delete on public.leads to service_role;
+
 comment on table public.leads is 'Owner enquiries submitted via the Huurbaken website (test data only).';

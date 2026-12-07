@@ -6,7 +6,7 @@ Bilingual (Dutch + English) website for **Huurbaken**, a *fictional* company tha
 
 |  |  |
 | --- | --- |
-| **Live site (HTTPS)** | _add the Vercel URL here after deploying_ |
+| **Live site (HTTPS)** | https://huurbaken-tan.vercel.app (`noindex`, see below) |
 | **Repository** | https://github.com/Rizon-Sunny/Huurbaken |
 | **Languages** | Dutch (default, `/nl`) and English (`/en`), with localized URLs |
 | **Data** | All company details are fictional test data; the site says so |
@@ -96,8 +96,10 @@ Visitor ─► hero quick-start (type + postcode) ─► /sell  3-step form
 1. **Supabase** → new project → SQL editor → run `supabase/schema.sql`. Copy the *Project URL* and the *service_role* key.
 2. **Resend** → create an API key. (Without a verified domain Resend only delivers to your own account address, which is fine for the internal alert.)
 3. **Vercel** → *Add New → Project* → import this repository → set the environment variables from `.env.example`:
-   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`, `IP_HASH_SALT`, `NEXT_PUBLIC_SITE_URL` (the final `https://…` URL; redeploy after setting it).
+   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`, `IP_HASH_SALT`, `NEXT_PUBLIC_SITE_URL` (the final `https://…` URL; redeploy after setting it). Add `NEXT_PUBLIC_SITE_URL` as a plain *config* variable: Vercel refuses a secret one with a `NEXT_PUBLIC_` prefix.
 4. Submit a test lead on the live site and confirm the row in Supabase and the e-mail.
+
+**Deployed state:** Vercel project `huurbaken` (Git-connected, every push to `main` deploys) + Supabase project in Frankfurt. The lead pipeline was verified end to end on the live HTTPS URL with a test lead (stored, then deleted). The Resend alert is optional and is **not** configured on this deployment, so leads are stored but no e-mail is sent until `RESEND_API_KEY` and `LEAD_NOTIFY_EMAIL` are added.
 
 `NEXT_PUBLIC_ALLOW_INDEXING` stays `false` (the default): Huurbaken is fictional, so the deployed site is `noindex` while keeping the full SEO structure.
 
